@@ -1,3 +1,5 @@
-get_prop(hal_gnss_default, system_prop)
-get_prop(hal_gnss_default, default_prop)
+# A17 neverallow: get_prop(hal_gnss_default, system_prop)
+# A17 neverallow: get_prop(hal_gnss_default, default_prop)
 allow hal_gnss_default ssr_device:chr_file r_file_perms;
+
+# A17 neverallow cleanup: allow hal_gnss_default system_file:file r_file_perms;

@@ -1,4 +1,6 @@
-get_prop(cameraserver, vendor_default_prop)
+# A17 neverallow: get_prop(cameraserver, vendor_default_prop)
 
 allow cameraserver sysfs_camera:dir search;
 allow cameraserver sysfs_camera:file { open rw_file_perms };
+
+allow cameraserver video_device:chr_file rw_file_perms;

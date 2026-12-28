@@ -1,2 +1,2 @@
-get_prop(mediacodec, default_prop)
-allow mediacodec default_android_vndservice:service_manager { find };
+# A17 neverallow: get_prop(mediacodec, default_prop)
+# A17 neverallow: allow mediacodec default_android_vndservice:service_manager { find };
