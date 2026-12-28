@@ -1,2 +1,6 @@
-get_prop(netmgrd, radio_prop)
-get_prop(netmgrd, default_prop)
+# A17 neverallow: get_prop(netmgrd, radio_prop)
+# A17 neverallow: get_prop(netmgrd, default_prop)
+
+r_dir_file(netmgrd, sysfs_socinfo)
+allow netmgrd sysfs:dir r_dir_perms;
+allow netmgrd sysfs:file r_file_perms;

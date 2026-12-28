@@ -1,5 +1,5 @@
-binder_call(init, servicemanager)
-binder_call(init, system_server)
+# A17 neverallow cleanup: binder_call(init, servicemanager)
+# A17 neverallow cleanup: binder_call(init, system_server)
 
 allow init init:capability2 { block_suspend };
 allow init efs_file:dir mounton;
@@ -7,12 +7,12 @@ allow init proc_last_kmsg:file { r_file_perms setattr };
 allow init sysfs_fingerprint:file setattr;
 allow init sysfs_sec_led:file { open rw_file_perms };
 allow init sysfs_graphics:file { open rw_file_perms };
-allow init sysfs:file w_file_perms;
+# A17 neverallow: allow init sysfs:file w_file_perms;
 allow init proc:file rw_file_perms;
-allow init system_file:dir { relabelfrom };
-allow init system_file:file { relabelfrom };
-allow init vendor_file:file { execute_no_trans };
-allow init hal_health_service:service_manager { add };
-allow init hal_light_service:service_manager { add };
+# A17 neverallow: allow init system_file:dir { relabelfrom };
+# A17 neverallow: allow init system_file:file { relabelfrom };
+# A17 neverallow cleanup: allow init vendor_file:file { execute_no_trans };
+# A17 neverallow cleanup: allow init hal_health_service:service_manager { add };
+# A17 neverallow cleanup: allow init hal_light_service:service_manager { add };
 allow init sysfs_batteryinfo:file { open };
 allow init init:netlink_kobject_uevent_socket { create setopt getopt bind read };
