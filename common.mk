@@ -81,7 +81,6 @@ PRODUCT_PACKAGES += \
     libsensorndkbridge \
     libshim_binder \
     libshim_camera \
-    libstdc++_vendor \
     libstdc++_vendor_symlink \
     libxml2 \
     Camera2
