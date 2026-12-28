@@ -17,8 +17,6 @@ ro.dalvik.vm.enable_uffd_gc=false
 service.sf.prime_shader_cache=0
 persist.sys.disable_rescue=true
 ro.adb.nonblocking_ffs=false
-ro.adb.secure=0
-persist.sys.usb.config=adb
 
 # Camera
 camera2.portability.force_api=1
@@ -31,9 +29,6 @@ dalvik.vm.heapsize=512m
 dalvik.vm.heaptargetutilization=0.75
 dalvik.vm.heapminfree=2m
 dalvik.vm.heapmaxfree=8m
-
-# fastbootd
-ro.fastbootd.available=true
 
 # GPS
 persist.gps.qc_nlp_in_use=0
