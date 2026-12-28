@@ -161,7 +161,8 @@ TARGET_RECOVERY_DENSITY := mdpi
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
 
 # SELinux
-include device/qcom/sepolicy-legacy/sepolicy.mk
+TARGET_SEPOLICY_DIR := msm8996
+include device/qcom/sepolicy-legacy-um/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(COMMON_PATH)/sepolicy/private 
 
