@@ -245,7 +245,8 @@ PRODUCT_PACKAGES += \
 # Ramdisk
 # A17 dropped device tree fstab support: first stage mounts /system from this.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/fstab.qcom.ramdisk:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom
+    $(LOCAL_PATH)/rootdir/etc/fstab.qcom.ramdisk:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom \
+    $(LOCAL_PATH)/rootdir/etc/init.qcom.swcodec.rc:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/init/init.qcom.swcodec.rc
 
 PRODUCT_PACKAGES += \
     fstab.qcom \
