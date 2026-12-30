@@ -107,15 +107,20 @@ TARGET_KERNEL_SOURCE := kernel/samsung/msm8974
 # Legacy BLOB Support
 TARGET_LD_SHIM_LIBS += \
     /system/vendor/lib/hw/camera.vendor.msm8974.so|libshim_camera.so \
+    /vendor/lib/hw/camera.vendor.msm8974.so|libshim_camera.so \
     /system/vendor/lib/libperipheral_client.so|libshim_binder.so \
-    /system/vendor/lib/libril-qc-qmi-1.so|libril_shim.so
+    /vendor/lib/libperipheral_client.so|libshim_binder.so \
+    /system/vendor/lib/libril-qc-qmi-1.so|libril_shim.so \
+    /vendor/lib/libril-qc-qmi-1.so|libril_shim.so
 
 TARGET_PROCESS_SDK_VERSION_OVERRIDE += \
     /system/bin/mediaserver=22 \
     /system/vendor/bin/mm-qcamera-daemon=22 \
     /vendor/bin/mm-qcamera-daemon=22 \
     /system/vendor/lib/libmmjpeg.so=22 \
-    /system/vendor/lib/libmmcamera_faceproc.so=22
+    /vendor/lib/libmmjpeg.so=22 \
+    /system/vendor/lib/libmmcamera_faceproc.so=22 \
+    /vendor/lib/libmmcamera_faceproc.so=22
 
 # Legacy memfd
 TARGET_HAS_MEMFD_BACKPORT := true

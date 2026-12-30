@@ -747,9 +747,19 @@ service media /system/bin/mediaserver
     ioprio rt 4
 
 service vendor.qcamerasvr /vendor/bin/mm-qcamera-daemon
-    class main
+    class hal
     user camera
     group camera system inet input graphics
+
+service vendor.camera-provider-2-4 /vendor/bin/hw/android.hardware.camera.provider@2.4-service
+    override
+    interface android.hardware.camera.provider@2.4::ICameraProvider legacy/0
+    class late_start
+    user cameraserver
+    group audio camera input drmrpc
+    ioprio rt 4
+    capabilities SYS_NICE
+    task_profiles CameraServiceCapacity MaxPerformance
 
 service vendor.qseecomd /vendor/bin/qseecomd
     class core
