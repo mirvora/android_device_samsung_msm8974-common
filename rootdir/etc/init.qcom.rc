@@ -69,7 +69,11 @@ on fs
     write /sys/module/lowmemorykiller/parameters/enable_adaptive_lmk 1
     write /sys/module/lowmemorykiller/parameters/vmpressure_file_min 53059
 
-    mount none /system/etc/gps.conf /system/etc/gps_debug.conf bind
+    mount none /vendor/etc/gps.conf /system/etc/gps.conf bind
+    mount none /vendor/etc/gps.conf /system/etc/gps_debug.conf bind
+    mount none /vendor/etc/izat.conf /system/etc/izat.conf bind
+    mount none /vendor/etc/flp.conf /system/etc/flp.conf bind
+    mount none /vendor/etc/sap.conf /system/etc/sap.conf bind
     
 on post-fs
     # for controlling write performance boosting
