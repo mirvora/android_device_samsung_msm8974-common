@@ -1,3 +1,5 @@
 # A17 neverallow: get_prop(thermal-engine, default_prop)
 allow thermal-engine sysfs_batteryinfo:dir search;
 allow thermal-engine self:capability chown;
+allow thermal-engine sysfs:dir r_dir_perms;
+allow thermal-engine sysfs:file r_file_perms;
