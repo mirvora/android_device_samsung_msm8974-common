@@ -796,6 +796,7 @@ service vendor.netmgrd /vendor/bin/netmgrd
     class main
     user root
     group radio readproc system wakelock oem_2950
+    setenv PATH /vendor/bin:/system/bin
 
 # QMUX must be in multiple groups to support external process connections
 service vendor.qmuxd /vendor/bin/qmuxd

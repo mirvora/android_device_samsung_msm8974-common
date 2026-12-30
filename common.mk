@@ -246,7 +246,13 @@ PRODUCT_PACKAGES += \
     libril_shim \
     librmnetctl \
     libsqlite.vendor \
-    libxml2
+    libxml2 \
+    netutils-wrapper-1.0 \
+    vendor_ip_wrapper_symlink \
+    vendor_iptables_wrapper_symlink \
+    vendor_ip6tables_wrapper_symlink \
+    vendor_tc_wrapper_symlink \
+    vendor_ndc_wrapper_symlink
 
 # Ramdisk
 # A17 dropped device tree fstab support: first stage mounts /system from this.

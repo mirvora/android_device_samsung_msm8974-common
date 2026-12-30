@@ -1,0 +1,40 @@
+//
+// Copyright (C) 2026 The LineageOS Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+install_symlink {
+    name: "vendor_ip_wrapper_symlink",
+    vendor: true,
+    installed_location: "bin/ip",
+    symlink_target: "/system/bin/ip-wrapper-1.0",
+}
+
+install_symlink {
+    name: "vendor_iptables_wrapper_symlink",
+    vendor: true,
+    installed_location: "bin/iptables",
+    symlink_target: "/system/bin/iptables-wrapper-1.0",
+}
+
+install_symlink {
+    name: "vendor_ip6tables_wrapper_symlink",
+    vendor: true,
+    installed_location: "bin/ip6tables",
+    symlink_target: "/system/bin/ip6tables-wrapper-1.0",
+}
+
+install_symlink {
+    name: "vendor_tc_wrapper_symlink",
+    vendor: true,
+    installed_location: "bin/tc",
+    symlink_target: "/system/bin/tc-wrapper-1.0",
+}
+
+install_symlink {
+    name: "vendor_ndc_wrapper_symlink",
+    vendor: true,
+    installed_location: "bin/ndc",
+    symlink_target: "/system/bin/ndc-wrapper-1.0",
+}
