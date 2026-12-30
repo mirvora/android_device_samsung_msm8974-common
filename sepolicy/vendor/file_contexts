@@ -181,3 +181,4 @@
 
 /(vendor|system/vendor)/bin/mpdecision u:object_r:mpdecision_exec:s0
 /(vendor|system/vendor)/bin/timekeep                    u:object_r:timekeep_exec:s0
+/(vendor|system/vendor)/bin/hw/android\.hardware\.radio@1\.4-service\.legacy u:object_r:rild_exec:s0

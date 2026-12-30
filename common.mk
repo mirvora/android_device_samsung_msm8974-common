@@ -70,6 +70,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.camera.device@3.5 \
     android.hardware.camera.provider@2.4-impl \
+    android.hardware.camera.provider@2.4-service \
     android.hardware.camera.provider@2.5 \
     camera.device@1.0-impl \
     camera.device@3.2-impl \
@@ -232,6 +233,7 @@ PRODUCT_PACKAGES += \
 
 # Radio
 PRODUCT_PACKAGES += \
+    android.hardware.radio@1.4-service.legacy \
     CarrierConfigOverlay \
     libcnefeatureconfig \
     libmedia.vendor \

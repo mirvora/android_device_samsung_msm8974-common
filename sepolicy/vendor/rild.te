@@ -13,5 +13,6 @@ allow rild alarm_device:chr_file rw_file_perms;
 allow rild proc_net:file w_file_perms;
 allow rild proc_qtaguid_stat:file r_file_perms;
 allow rild sysfs_sec_key:file rw_file_perms;
+binder_call(rild, rild)
 # A17 neverallow: allow rild radio_core_data_file:file { create_file_perms open rw_file_perms getattr ioctl lock unlink };
 # A17 neverallow: allow rild radio_core_data_file:dir { search open remove_name add_name rw_dir_perms };
