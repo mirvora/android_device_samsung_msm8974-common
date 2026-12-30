@@ -1,1 +1,1 @@
-allowxperm rfs_access self:socket ioctl msm_sock_ipc_ioctls;
+allowxperm rfs_access self:socket ioctl { msm_sock_ipc_ioctls 0xc304 };
