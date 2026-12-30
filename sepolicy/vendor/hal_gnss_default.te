@@ -2,4 +2,8 @@
 # A17 neverallow: get_prop(hal_gnss_default, default_prop)
 allow hal_gnss_default ssr_device:chr_file r_file_perms;
 
+# Allow Loc_hal_worker to communicate with modem QMI LOC service via qmuxd
+qmux_socket(hal_gnss_default)
+allow hal_gnss_default self:udp_socket create_socket_perms;
+
 # A17 neverallow cleanup: allow hal_gnss_default system_file:file r_file_perms;
