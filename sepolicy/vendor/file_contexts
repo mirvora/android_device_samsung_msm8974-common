@@ -94,8 +94,7 @@
 /system/vendor/firmware/libpn547_fw.so                  u:object_r:vendor_file:s0
 
 # sockets
-# A17 sepolicy_test cleanup: /data/cam_socket2                                       u:object_r:camera_socket:s0
-# A17 sepolicy_test cleanup: /data/cam_socket3                                       u:object_r:camera_socket:s0
+/data/vendor/c(/.*)?                                    u:object_r:vendor_camera_data_file:s0
 
 # sysfs
 /sys/devices/[a-f0-9]+\.qcom,(mss|lpass|pronto|venus)/subsys[0-9](/.*)? u:object_r:sysfs_ssr:s0

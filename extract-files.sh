@@ -31,7 +31,10 @@ function blob_fixup() {
             sed -i 's|system/etc|vendor/etc|g;
                     s|/system/lib|/vendor/lib|g;
                     s|/system/cameradata|/vendor/cameradata|g' "${2}"
-            ;;         
+            ;;
+        vendor/bin/mm-qcamera-daemon | vendor/lib/libmmcamera_interface.so)
+            sed -i 's|/data/cam_socket%d|/data/vendor/c/s%d|g' "${2}"
+            ;;
     esac
 }
 
