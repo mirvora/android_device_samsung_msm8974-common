@@ -91,7 +91,7 @@
 # firmware
 /system/vendor/firmware/bcm(.*).hcd                     u:object_r:bt_fw_file:s0
 /system/vendor/firmware/bcm2079x(.*).ncd                u:object_r:nfc_fw_file:s0
-/system/vendor/firmware/libpn547_fw.so                  u:object_r:nfc_fw_file:s0
+/system/vendor/firmware/libpn547_fw.so                  u:object_r:vendor_file:s0
 
 # sockets
 # A17 sepolicy_test cleanup: /data/cam_socket2                                       u:object_r:camera_socket:s0
