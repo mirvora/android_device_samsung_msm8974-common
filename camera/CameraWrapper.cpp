@@ -5,6 +5,12 @@
 
 #define LOG_TAG "CameraWrapper"
 
+#include <errno.h>
+#include <fcntl.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
 #include <camera/CameraParameters.h>
 #include <camera/Camera.h>
 #include <log/log.h>
@@ -12,6 +18,11 @@
 #include <hardware/hardware.h>
 #include <utils/String8.h>
 #include <utils/threads.h>
+
+static const char TORCH_SYSFS_PATH[] = "/sys/class/leds/torch-sec1/brightness";
+static const char TORCH_FALLBACK_PATH[] = "/sys/class/camera/flash/rear_flash";
+static const char TORCH_BRIGHTNESS_ON[] = "6\n";
+static const char TORCH_BRIGHTNESS_OFF[] = "0\n";
 
 static const char KEY_DIS[] = "dis";
 static const char DIS_DISABLE[] = "disable";
@@ -30,7 +41,11 @@ static const char KEY_QC_VIDEO_HDR_VALUES[] = "video-hdr-values";
 using namespace android;
 
 static Mutex gCameraWrapperLock;
+static Mutex gTorchLock;
 static camera_module_t *gVendorModule = 0;
+static const camera_module_callbacks_t *gModuleCallbacks = NULL;
+static bool gBackCameraOpen = false;
+static bool gTorchEnabled = false;
 
 static camera_notify_callback gUserNotifyCb = NULL;
 static camera_data_callback gUserDataCb = NULL;
@@ -44,6 +59,8 @@ static int camera_device_open(const hw_module_t *module, const char *name,
         hw_device_t **device);
 static int camera_get_number_of_cameras(void);
 static int camera_get_camera_info(int camera_id, struct camera_info *info);
+static int camera_module_set_callbacks(const camera_module_callbacks_t *callbacks);
+static int camera_set_torch_mode(const char *camera_id, bool enabled);
 
 static struct hw_module_methods_t camera_module_methods = {
     .open = camera_device_open,
@@ -52,7 +69,7 @@ static struct hw_module_methods_t camera_module_methods = {
 camera_module_t HAL_MODULE_INFO_SYM = {
     .common = {
          .tag = HARDWARE_MODULE_TAG,
-         .module_api_version = CAMERA_MODULE_API_VERSION_1_0,
+         .module_api_version = CAMERA_MODULE_API_VERSION_2_4,
          .hal_api_version = HARDWARE_HAL_API_VERSION,
          .id = CAMERA_HARDWARE_MODULE_ID,
          .name = "MSM8974 Camera Wrapper",
@@ -63,10 +80,10 @@ camera_module_t HAL_MODULE_INFO_SYM = {
     },
     .get_number_of_cameras = camera_get_number_of_cameras,
     .get_camera_info = camera_get_camera_info,
-    .set_callbacks = NULL,
+    .set_callbacks = camera_module_set_callbacks,
     .get_vendor_tag_ops = NULL,
     .open_legacy = NULL,
-    .set_torch_mode = NULL,
+    .set_torch_mode = camera_set_torch_mode,
     .init = NULL,
     .reserved = {0},
 };
@@ -538,31 +555,73 @@ static int camera_dump(struct camera_device *device, int fd)
 
 extern "C" void heaptracker_free_leaked_memory(void);
 
+static int write_torch_brightness(bool enabled)
+{
+    const char *value = enabled ? TORCH_BRIGHTNESS_ON : TORCH_BRIGHTNESS_OFF;
+    const size_t len = strlen(value);
+    int fd = open(TORCH_SYSFS_PATH, O_WRONLY | O_CLOEXEC);
+    if (fd < 0) {
+        fd = open(TORCH_FALLBACK_PATH, O_WRONLY | O_CLOEXEC);
+    }
+    if (fd < 0) {
+        int err = -errno;
+        ALOGE("%s: failed to open torch sysfs node: %s", __FUNCTION__, strerror(errno));
+        return err;
+    }
+    ssize_t written = write(fd, value, len);
+    int err = (written == (ssize_t)len) ? 0 : -errno;
+    close(fd);
+    if (err != 0) {
+        ALOGE("%s: failed to write torch brightness: %s", __FUNCTION__, strerror(-err));
+    }
+    return err;
+}
+
 static int camera_device_close(hw_device_t *device)
 {
     int ret = 0;
+    int closed_id = -1;
+    const camera_module_callbacks_t *callbacks = NULL;
     wrapper_camera_device_t *wrapper_dev = NULL;
 
     ALOGV("%s", __FUNCTION__);
 
-    Mutex::Autolock lock(gCameraWrapperLock);
+    {
+        Mutex::Autolock lock(gCameraWrapperLock);
 
-    if (!device) {
-        ret = -EINVAL;
-        goto done;
+        if (!device) {
+            ret = -EINVAL;
+            goto done;
+        }
+
+        if (fixed_set_params) {
+            for (int i = 0; i < camera_get_number_of_cameras(); i++) {
+                if (fixed_set_params[i]) {
+                    free(fixed_set_params[i]);
+                    fixed_set_params[i] = NULL;
+                }
+            }
+        }
+
+        wrapper_dev = (wrapper_camera_device_t*) device;
+        closed_id = wrapper_dev->id;
+
+        wrapper_dev->vendor->common.close((hw_device_t*)wrapper_dev->vendor);
+        if (wrapper_dev->base.ops)
+            free(wrapper_dev->base.ops);
+        free(wrapper_dev);
+
+        if (closed_id == BACK_CAMERA_ID) {
+            Mutex::Autolock torchLock(gTorchLock);
+            gBackCameraOpen = false;
+            gTorchEnabled = false;
+            callbacks = gModuleCallbacks;
+        }
     }
 
-    for (int i = 0; i < camera_get_number_of_cameras(); i++) {
-        if (fixed_set_params[i])
-            free(fixed_set_params[i]);
+    if (closed_id == BACK_CAMERA_ID && callbacks && callbacks->torch_mode_status_change) {
+        callbacks->torch_mode_status_change(callbacks, "0", TORCH_MODE_STATUS_AVAILABLE_OFF);
     }
-
-    wrapper_dev = (wrapper_camera_device_t*) device;
-
-    wrapper_dev->vendor->common.close((hw_device_t*)wrapper_dev->vendor);
-    if (wrapper_dev->base.ops)
-        free(wrapper_dev->base.ops);
-    free(wrapper_dev);
 
 done:
 #ifdef HEAPTRACKER
@@ -628,12 +687,36 @@ static int camera_device_open(const hw_module_t *module, const char *name,
         memset(camera_device, 0, sizeof(*camera_device));
         camera_device->id = camera_id;
 
+        if (camera_id == BACK_CAMERA_ID) {
+            Mutex::Autolock torchLock(gTorchLock);
+            if (gTorchEnabled) {
+                write_torch_brightness(false);
+                gTorchEnabled = false;
+            }
+            gBackCameraOpen = true;
+        }
+
         rv = gVendorModule->common.methods->open(
                 (const hw_module_t*)gVendorModule, name,
                 (hw_device_t**)&(camera_device->vendor));
         if (rv) {
             ALOGE("Vendor camera open fail");
+            if (camera_id == BACK_CAMERA_ID) {
+                Mutex::Autolock torchLock(gTorchLock);
+                gBackCameraOpen = false;
+            }
             goto fail;
+        }
+        if (camera_id == BACK_CAMERA_ID) {
+            const camera_module_callbacks_t *callbacks = NULL;
+            {
+                Mutex::Autolock torchLock(gTorchLock);
+                callbacks = gModuleCallbacks;
+            }
+            if (callbacks && callbacks->torch_mode_status_change) {
+                callbacks->torch_mode_status_change(callbacks, "0",
+                        TORCH_MODE_STATUS_NOT_AVAILABLE);
+            }
         }
         ALOGV("%s: Got vendor camera device 0x%08X",
                 __FUNCTION__, (uintptr_t)(camera_device->vendor));
@@ -707,6 +790,57 @@ static int camera_get_camera_info(int camera_id, struct camera_info *info)
 {
     ALOGV("%s", __FUNCTION__);
     if (check_vendor_module())
-        return 0;
-    return gVendorModule->get_camera_info(camera_id, info);
+        return -ENODEV;
+    int ret = gVendorModule->get_camera_info(camera_id, info);
+    if (ret == 0 && info) {
+        info->device_version = CAMERA_DEVICE_API_VERSION_1_0;
+        info->static_camera_characteristics = NULL;
+        info->resource_cost = 100;
+        info->conflicting_devices = NULL;
+        info->conflicting_devices_length = 0;
+    }
+    return ret;
+}
+
+static int camera_module_set_callbacks(const camera_module_callbacks_t *callbacks)
+{
+    Mutex::Autolock lock(gTorchLock);
+    gModuleCallbacks = callbacks;
+    return 0;
+}
+
+static int camera_set_torch_mode(const char *camera_id, bool enabled)
+{
+    if (!camera_id)
+        return -EINVAL;
+
+    char *endptr = NULL;
+    long id = strtol(camera_id, &endptr, 10);
+    if (endptr == camera_id || *endptr != '\0' || id < 0)
+        return -EINVAL;
+
+    if (id != BACK_CAMERA_ID)
+        return -ENOSYS;
+
+    const camera_module_callbacks_t *callbacks = NULL;
+    int ret = 0;
+    {
+        Mutex::Autolock lock(gTorchLock);
+        if (gBackCameraOpen)
+            return -EBUSY;
+
+        ret = write_torch_brightness(enabled);
+        if (ret != 0)
+            return ret;
+
+        gTorchEnabled = enabled;
+        callbacks = gModuleCallbacks;
+    }
+
+    if (callbacks && callbacks->torch_mode_status_change) {
+        callbacks->torch_mode_status_change(callbacks, camera_id,
+                enabled ? TORCH_MODE_STATUS_AVAILABLE_ON
+                        : TORCH_MODE_STATUS_AVAILABLE_OFF);
+    }
+    return 0;
 }
