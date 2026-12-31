@@ -216,6 +216,18 @@ static char *camera_fixup_setparams(int id, const char *settings)
             params.set(KEY_ZSL, OFF);
         } else {
             params.set(KEY_ZSL, ON);
+            /*
+             * Camera2 API legacy shim (LegacyMetadataMapper) picks the
+             * highest-min preview-fps-range (30000,30000), capping sensor
+             * exposure at <= 1/30 s and causing severely underexposed indoor
+             * previews. Restore the sensor's native variable auto-exposure
+             * FPS range for still photo preview.
+             */
+            const char *fpsRange = params.get(CameraParameters::KEY_PREVIEW_FPS_RANGE);
+            if (fpsRange && !strcmp(fpsRange, "30000,30000")) {
+                params.set(CameraParameters::KEY_PREVIEW_FPS_RANGE,
+                        id == BACK_CAMERA_ID ? "10000,30000" : "7000,30000");
+            }
         }
     }
 
